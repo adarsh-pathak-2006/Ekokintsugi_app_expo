@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "EkoKintsugi",
+    "slug": "ekokintsugi",
+    "scheme": "ekokintsugi",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "6b3e5898-25f7-4bfe-94b3-41d55aa401b6"
+      }
+    },
+    "android": {
+      "package": "com.adarsh0001.ekokintsugi"
+    }
+  }
+}

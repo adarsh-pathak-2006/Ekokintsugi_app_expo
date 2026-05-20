@@ -39,3 +39,18 @@ android/captures/
 app-3002.log
 app-3002.err.log
 *.pid
+
+# Expo local state
+.expo/
+expo-app/.expo/
+expo-app/.expo-shared/
+expo-app/expo-env.d.ts
+
+# Expo app local artifacts
+expo-app/node_modules/
+expo-app/dist/
+expo-app/.env
+expo-app/.env.local
+expo-app/.env.development.local
+expo-app/.env.test.local
+expo-app/.env.production.local
