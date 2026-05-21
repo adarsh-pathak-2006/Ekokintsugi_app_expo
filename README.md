@@ -1,20 +1,32 @@
 # EkoKintsugi Mobile
 
-This repository now runs as an Expo + React Native app backed directly by Supabase.
+Expo Router + React Native mobile app for the EkoKintsugi member experience, backed directly by Supabase.
 
-## What Changed
+## Repository Layout
 
-- The old local Node.js checkout server has been removed.
-- Checkout, orders, trees, ESG records, and carbon ledger writes now happen through Supabase from the Expo app.
-- The old Capacitor / Android Studio workflow has been removed from the project run path.
+- `expo-app/` active Expo app
+- `logo/` original logo source asset
+- `CHANGES_SUMMARY.md` consolidated implementation summary
 
-## App Location
+## Current App Highlights
 
-The active app lives in `expo-app/`.
+- Custom top bar with menu, centered logo, cart, and notifications
+- Icon-only animated bottom tab bar
+- Logo-based route transition overlay during tab changes
+- Real pull-to-refresh with route reload support
+- Android back handling with one-step page back and double-back exit on root tabs
+- Forest demo recording flow with a repeatable branded loading experience
+- Compact shop and catalogue search UI
 
-## Run
+## Requirements
 
-1. Install workspace dependencies from the repo root:
+- Node.js 18+
+- npm 9+
+- Expo Go on a physical Android or iPhone device for easiest testing
+
+## Setup
+
+1. Install dependencies from the repo root:
 
 ```bash
 npm install
@@ -26,7 +38,7 @@ npm install
 cp expo-app/.env.example expo-app/.env
 ```
 
-3. Fill in:
+3. Fill in the environment values:
 
 ```env
 EXPO_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
@@ -34,21 +46,63 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
 EXPO_PUBLIC_GEMINI_API_KEY=""
 ```
 
-4. Start Expo:
+## Run the App
+
+From the repo root:
 
 ```bash
-npm run dev
+npm run start
 ```
 
-## Scripts
+Useful alternatives:
 
-- `npm run dev` starts Expo
-- `npm run start` starts Expo
-- `npm run web` starts Expo web
-- `npm run typecheck` runs the Expo app TypeScript check
+- `npm run start:clear` clears the Expo cache before starting
+- `npm run start:tunnel` starts Expo in tunnel mode for Expo Go fallback
+- `npm run web` runs the Expo web build
+- `npm run typecheck` runs TypeScript validation
+- `npm run doctor` runs Expo diagnostics
+
+From inside `expo-app/` you can also run the local Expo scripts directly.
+
+## Open in Expo Go
+
+1. Start the Expo dev server with `npm run start` or `npm run start:tunnel`.
+2. Open Expo Go on your phone.
+3. Scan the QR code shown in the terminal.
+4. If the normal network mode fails, use tunnel mode.
+
+## App Structure
+
+```text
+expo-app/app/                  Expo Router entry files
+expo-app/src/bootstrap/        providers, app gate, navigation shell
+expo-app/src/core/             theme, constants, env, shared types
+expo-app/src/features/         screen and domain features
+expo-app/src/services/         Supabase-backed service layer
+expo-app/src/shared/           reusable UI, hooks, context, helpers
+expo-app/assets/               bundled app and product assets
+```
 
 ## Notes
 
-- Product images used by the current catalog filenames are bundled into the Expo app.
-- If your Supabase table uses remote image URLs, those continue to work.
-- There is no local Express API dependency anymore.
+- Product imagery for the current demo catalog is bundled into the Expo app where needed.
+- Remote product image URLs from Supabase remain supported.
+- The app no longer depends on the old local Express checkout server.
+- Environment files are gitignored; only `.env.example` files are committed.
+
+## Ready for GitHub Push
+
+Before pushing, make sure:
+
+1. `npm run typecheck` passes
+2. `expo-app/.env` is not committed
+3. You have reviewed `git status`
+4. You have updated `CHANGES_SUMMARY.md` for the latest app edits
+
+Then push with your normal Git flow:
+
+```bash
+git add .
+git commit -m "Update app UX and navigation polish"
+git push origin <branch-name>
+```
