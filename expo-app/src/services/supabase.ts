@@ -12,5 +12,8 @@ export const supabase = isSupabaseConfigured
         persistSession: true,
         detectSessionInUrl: false,
       },
+      realtime: {
+        transport: WebSocket,
+      },
     })
   : null;

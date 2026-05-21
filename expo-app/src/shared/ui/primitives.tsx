@@ -21,6 +21,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, gradients, radii, shadows, spacing } from "@core/theme/theme";
 import type { AppImageSource } from "@core/types";
+import { useOptionalRefreshContext } from "@shared/context/RefreshContext";
+import { useRefreshSignal } from "@shared/hooks/useRefreshSignal";
 
 type PageProps = {
   children: ReactNode;
@@ -43,6 +45,8 @@ export function Screen({ children, scroll = true, contentContainerStyle, onRefre
   const pathname = usePathname();
   const router = useRouter();
   const params = useLocalSearchParams() as Record<string, string | string[] | undefined>;
+  const refreshContext = useOptionalRefreshContext();
+  const refreshSignal = useRefreshSignal();
   const [refreshing, setRefreshing] = useState(false);
 
   async function handleRefresh() {
@@ -51,13 +55,16 @@ export function Screen({ children, scroll = true, contentContainerStyle, onRefre
     try {
       if (onRefresh) {
         await onRefresh();
-      } else {
+      }
+
+      if (refreshContext) {
+        await refreshContext.triggerRefresh();
         router.replace({
           pathname,
           params: {
             ...params,
-            _refresh: String(Date.now()),
-          } as any,
+            _refresh: `${Date.now()}`,
+          },
         });
       }
     } finally {
@@ -66,7 +73,7 @@ export function Screen({ children, scroll = true, contentContainerStyle, onRefre
   }
 
   const content = (
-    <FadeInView style={[styles.page, contentContainerStyle]}>
+    <FadeInView key={`${pathname}:${refreshSignal}`} style={[styles.page, contentContainerStyle]}>
       {children}
     </FadeInView>
   );

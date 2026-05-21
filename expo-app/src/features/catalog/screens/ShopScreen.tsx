@@ -145,21 +145,24 @@ function PillButton({ label, active, onPress }: { label: string; active: boolean
 
 const styles = StyleSheet.create({
   searchRow: {
-    minHeight: 48,
-    borderRadius: 18,
+    minHeight: 38,
+    maxWidth: 420,
+    alignSelf: "flex-start",
+    width: "100%",
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.55)",
     backgroundColor: "rgba(255,255,255,0.48)",
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 6,
   },
   searchInput: {
     flex: 1,
     color: colors.ink,
     fontFamily: "Manrope_500Medium",
-    fontSize: 13,
+    fontSize: 12,
     paddingVertical: 0,
   },
   filterAnimatedWrap: {
@@ -173,9 +176,9 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
   },
   filterToggleButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
+    width: 26,
+    height: 26,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.45)",

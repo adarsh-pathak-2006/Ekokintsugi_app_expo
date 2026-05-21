@@ -1,19 +1,21 @@
 # EkoKintsugi Expo App
 
-Expo + React Native app backed directly by Supabase.
+Expo Router + React Native app backed directly by Supabase.
 
 ## Run
 
+From this folder:
+
 ```powershell
 npm install
-npm run start:clear
+npm run start
 ```
 
-From the repo root you can also use:
+Useful commands:
 
 ```powershell
-npm run dev
 npm run start:clear
+npm run start:tunnel
 npm run web
 npm run typecheck
 npm run doctor
@@ -32,17 +34,33 @@ EXPO_PUBLIC_GEMINI_API_KEY=""
 ## Structure
 
 ```text
-app/                     Expo Router entry files only
-src/app/                 boot, providers, navigation
-src/core/                env, theme, constants, shared types
-src/features/            screen-level product domains
-src/services/            Supabase-backed services and external integrations
-src/shared/              reusable UI, hooks, formatting helpers
-assets/                  bundled product imagery
+app/                  Expo Router route entry files
+src/bootstrap/        app gate, providers, navigation shell
+src/core/             env, theme, constants, shared types
+src/features/         screen-level feature domains
+src/services/         Supabase-backed services and integrations
+src/shared/           reusable UI, hooks, context, helpers
+assets/               bundled logo and product imagery
+```
+
+## Included UX Behavior
+
+- Simplified dark top bar with menu, logo, cart, and notifications
+- Animated icon-only bottom tab bar
+- Real pull-to-refresh route reloads
+- Android hardware back support with double-back exit on root tabs
+- Forest demo media screen with recurring branded loading state
+
+## Verification
+
+Run:
+
+```powershell
+npm run typecheck
 ```
 
 ## Notes
 
-- Business flows are unchanged; the refactor is structural.
-- Android hardware back now exits gracefully from root tabs.
 - Cart persistence remains user-scoped via `AsyncStorage`.
+- The tree demo page currently uses stable dummy media rather than native video playback.
+- Business logic stays Supabase-backed; this repo does not require a local Express API.

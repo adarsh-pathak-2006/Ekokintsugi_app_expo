@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { Alert, BackHandler, Platform } from "react-native";
+import { BackHandler, Platform, ToastAndroid } from "react-native";
 import { usePathname, useRouter } from "expo-router";
-import { isRootPathname } from "./route-config";
+import { getBackFallbackPathname, isRootPathname } from "./route-config";
 
 const EXIT_CONFIRMATION_WINDOW_MS = 2000;
 
@@ -19,6 +19,12 @@ export function useAndroidBackNavigation() {
         return true;
       }
 
+      const fallbackPathname = getBackFallbackPathname(pathname);
+      if (fallbackPathname) {
+        router.replace(fallbackPathname);
+        return true;
+      }
+
       if (!isRootPathname(pathname)) {
         return false;
       }
@@ -30,20 +36,7 @@ export function useAndroidBackNavigation() {
       }
 
       lastPromptedAtRef.current = now;
-
-      Alert.alert("Exit EkoKintsugi?", "Press back again within 2 seconds to close the app.", [
-        { text: "Stay", style: "cancel" },
-        {
-          text: "Exit",
-          style: "destructive",
-          onPress: () => {
-            if (router.canGoBack()) {
-              router.dismissAll();
-            }
-            BackHandler.exitApp();
-          },
-        },
-      ]);
+      ToastAndroid.show("Press back again to exit the app.", ToastAndroid.SHORT);
 
       return true;
     });

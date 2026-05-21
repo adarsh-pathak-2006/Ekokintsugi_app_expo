@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { useEffect, useRef } from "react";
-import { Bell, Leaf, Menu, ShoppingCart } from "lucide-react-native";
+import { useEffect, useRef, useState } from "react";
+import { Bell, Menu, ShoppingCart } from "lucide-react-native";
 import { Tabs, usePathname, useRouter } from "expo-router";
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, Image, Platform, Pressable, StyleSheet, View } from "react-native";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,6 +10,8 @@ import { QUICK_ACTION_ROUTES, APP_TAB_ROUTES } from "./route-config";
 import { useAndroidBackNavigation } from "./useAndroidBackNavigation";
 import { useCart } from "@features/cart/context/CartContext";
 import { colors, gradients, shadows } from "@core/theme/theme";
+
+const APP_LOGO = require("../../../assets/brand/logo_eko.png");
 
 function AppHeader() {
   const { itemCount } = useCart();
@@ -37,39 +39,32 @@ function AppHeader() {
 
   return (
     <Animated.View style={[styles.headerWrap, { paddingTop: Math.max(insets.top, Platform.OS === "android" ? 12 : 6), opacity: headerOpacity, transform: [{ translateY: headerTranslate }] }]}>
-      <BlurView intensity={28} tint="light" style={styles.header}>
-        <Pressable onPress={() => router.push(QUICK_ACTION_ROUTES.settings)} style={styles.iconButton}>
-          <Menu color={colors.olive} size={20} />
+      <LinearGradient colors={gradients.darkCard} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.header}>
+        <View style={[styles.headerSlot, styles.headerSlotStart]}>
+          <Pressable onPress={() => router.push(QUICK_ACTION_ROUTES.settings)} style={styles.iconButton}>
+            <Menu color={colors.cream} size={20} />
+          </Pressable>
+        </View>
+
+        <Pressable onPress={() => router.push("/")} style={[styles.headerSlot, styles.logoWrap]}>
+          <Image source={APP_LOGO} style={styles.logoImage} resizeMode="contain" />
         </Pressable>
 
-        <Pressable onPress={() => router.push("/")} style={styles.logoWrap}>
-          <View style={styles.logoMark}>
-            <Leaf color={colors.gold} size={18} />
-            <View style={styles.logoBadge}>
-              <Text style={styles.logoBadgeText}>app</Text>
-            </View>
-          </View>
-          <View>
-            <Text style={styles.logoTitle}>EkoKintsugi</Text>
-            <Text style={styles.logoSubtitle}>Circular Atelier</Text>
-          </View>
-        </Pressable>
-
-        <View style={styles.headerActions}>
+        <View style={[styles.headerSlot, styles.headerSlotEnd, styles.headerActions]}>
           <Pressable onPress={() => router.push(QUICK_ACTION_ROUTES.cart)} style={styles.iconButton}>
-            <ShoppingCart color={colors.olive} size={20} />
+            <ShoppingCart color={colors.cream} size={20} />
             {itemCount > 0 ? (
               <View style={styles.cartBadge}>
-                <Text style={styles.cartBadgeText}>{itemCount}</Text>
+                <Animated.Text style={styles.cartBadgeText}>{itemCount}</Animated.Text>
               </View>
             ) : null}
           </Pressable>
           <Pressable onPress={() => router.push(QUICK_ACTION_ROUTES.notifications)} style={styles.iconButton}>
-            <Bell color={colors.olive} size={20} />
+            <Bell color={colors.cream} size={20} />
             <View style={styles.dot} />
           </Pressable>
         </View>
-      </BlurView>
+      </LinearGradient>
     </Animated.View>
   );
 }
@@ -80,6 +75,13 @@ export function AppTabsLayout() {
   const insets = useSafeAreaInsets();
   const tabBarOpacity = useRef(new Animated.Value(0)).current;
   const tabBarTranslate = useRef(new Animated.Value(18)).current;
+  const transitionOpacity = useRef(new Animated.Value(0)).current;
+  const transitionScale = useRef(new Animated.Value(0.94)).current;
+  const logoPulse = useRef(new Animated.Value(0)).current;
+  const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const transitionStartRef = useRef(0);
+  const lastPathnameRef = useRef(pathname);
+  const [transitionVisible, setTransitionVisible] = useState(false);
 
   useAndroidBackNavigation();
 
@@ -100,53 +102,194 @@ export function AppTabsLayout() {
     ]).start();
   }, [tabBarOpacity, tabBarTranslate]);
 
-  return (
-    <Tabs
-      screenOptions={{
-        header: () => <AppHeader />,
-        headerStyle: {
-          height: Platform.OS === "android" ? 132 : 112,
-        },
-        tabBarStyle: { display: "none" },
-        lazy: true,
-        freezeOnBlur: true,
-        sceneStyle: { backgroundColor: "transparent" },
-      }}
-      tabBar={() => (
-        <Animated.View style={[styles.tabBarWrap, { bottom: Math.max(insets.bottom, 12), opacity: tabBarOpacity, transform: [{ translateY: tabBarTranslate }] }]}>
-          <BlurView intensity={28} tint="light" style={styles.tabBar}>
-            {APP_TAB_ROUTES.map((item, index) => {
-              const Icon = item.icon;
-              const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+  useEffect(() => {
+    const pulseLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(logoPulse, {
+          toValue: 1,
+          duration: 520,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.timing(logoPulse, {
+          toValue: 0,
+          duration: 520,
+          easing: Easing.inOut(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ])
+    );
 
-              return (
-                <TabBarButton key={item.href} index={index} active={active} onPress={() => router.push(item.href)}>
-                  <Icon color={active ? colors.gold : "rgba(31,71,56,0.45)"} size={20} />
-                </TabBarButton>
-              );
-            })}
+    pulseLoop.start();
+
+    return () => {
+      pulseLoop.stop();
+    };
+  }, [logoPulse]);
+
+  useEffect(() => {
+    if (lastPathnameRef.current === pathname) {
+      return;
+    }
+
+    lastPathnameRef.current = pathname;
+    hideRouteTransition();
+  }, [pathname]);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
+    };
+  }, []);
+
+  function showRouteTransition() {
+    if (transitionTimerRef.current) {
+      clearTimeout(transitionTimerRef.current);
+    }
+
+    transitionStartRef.current = Date.now();
+    setTransitionVisible(true);
+    transitionOpacity.stopAnimation();
+    transitionScale.stopAnimation();
+
+    transitionOpacity.setValue(0);
+    transitionScale.setValue(0.94);
+
+    Animated.parallel([
+      Animated.timing(transitionOpacity, {
+        toValue: 1,
+        duration: 140,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(transitionScale, {
+        toValue: 1,
+        duration: 180,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    transitionTimerRef.current = setTimeout(() => {
+      hideRouteTransition();
+    }, 240);
+  }
+
+  function hideRouteTransition() {
+    if (transitionTimerRef.current) {
+      clearTimeout(transitionTimerRef.current);
+    }
+
+    const elapsed = Date.now() - transitionStartRef.current;
+    const remaining = Math.max(0, 340 - elapsed);
+
+    transitionTimerRef.current = setTimeout(() => {
+      Animated.timing(transitionOpacity, {
+        toValue: 0,
+        duration: 240,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) {
+          setTransitionVisible(false);
+        }
+      });
+    }, remaining);
+  }
+
+  return (
+    <View style={styles.layoutRoot}>
+      <Tabs
+        screenOptions={{
+          header: () => <AppHeader />,
+          headerStyle: {
+            height: Platform.OS === "android" ? 132 : 112,
+          },
+          tabBarStyle: { display: "none" },
+          lazy: true,
+          freezeOnBlur: true,
+          sceneStyle: { backgroundColor: "transparent" },
+        }}
+        tabBar={() => (
+          <Animated.View style={[styles.tabBarWrap, { bottom: Math.max(insets.bottom, 12), opacity: tabBarOpacity, transform: [{ translateY: tabBarTranslate }] }]}>
+            <BlurView intensity={28} tint="light" style={styles.tabBar}>
+              {APP_TAB_ROUTES.map((item, index) => {
+                const Icon = item.icon;
+                const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+
+                return (
+                  <TabBarButton
+                    key={item.href}
+                    index={index}
+                    active={active}
+                    onPress={() => {
+                      if (active) return;
+                      showRouteTransition();
+                      router.push(item.href);
+                    }}
+                  >
+                    <Icon color={active ? colors.gold : "rgba(31,71,56,0.45)"} size={20} />
+                  </TabBarButton>
+                );
+              })}
+            </BlurView>
+          </Animated.View>
+        )}
+      >
+        <Tabs.Screen name="index" options={{ title: "Home" }} />
+        <Tabs.Screen name="shop/index" options={{ title: "Shop" }} />
+        <Tabs.Screen name="shop/[id]" options={{ href: null, title: "Product" }} />
+        <Tabs.Screen name="catalogues/index" options={{ title: "Catalogues" }} />
+        <Tabs.Screen name="catalogues/[catalogueSlug]" options={{ href: null, title: "Catalogue" }} />
+        <Tabs.Screen name="impact" options={{ title: "Impact" }} />
+        <Tabs.Screen name="forest" options={{ href: null, title: "Forest" }} />
+        <Tabs.Screen name="wallet" options={{ title: "Wallet" }} />
+        <Tabs.Screen name="redeem" options={{ href: null, title: "Redeem" }} />
+        <Tabs.Screen name="profile" options={{ title: "Profile" }} />
+        <Tabs.Screen name="orders" options={{ href: null, title: "Orders" }} />
+        <Tabs.Screen name="cart" options={{ href: null, title: "Cart" }} />
+        <Tabs.Screen name="settings" options={{ href: null, title: "Settings" }} />
+        <Tabs.Screen name="notifications" options={{ href: null, title: "Notifications" }} />
+        <Tabs.Screen name="return" options={{ href: null, title: "Return" }} />
+        <Tabs.Screen name="tree-video" options={{ href: null, title: "Tree Video" }} />
+        <Tabs.Screen name="portal/index" options={{ href: null, title: "Portal" }} />
+      </Tabs>
+
+      {transitionVisible ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.transitionOverlay,
+            {
+              opacity: transitionOpacity,
+            },
+          ]}
+        >
+          <BlurView intensity={24} tint="light" style={styles.transitionBackdrop}>
+            <Animated.View
+              style={[
+                styles.transitionCard,
+                {
+                  transform: [
+                    { scale: transitionScale },
+                    {
+                      scale: logoPulse.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [1, 1.06],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            >
+              <Image source={APP_LOGO} style={styles.transitionLogo} resizeMode="contain" />
+            </Animated.View>
           </BlurView>
         </Animated.View>
-      )}
-    >
-      <Tabs.Screen name="index" options={{ title: "Home" }} />
-      <Tabs.Screen name="shop/index" options={{ title: "Shop" }} />
-      <Tabs.Screen name="shop/[id]" options={{ href: null, title: "Product" }} />
-      <Tabs.Screen name="catalogues/index" options={{ title: "Catalogues" }} />
-      <Tabs.Screen name="catalogues/[catalogueSlug]" options={{ href: null, title: "Catalogue" }} />
-      <Tabs.Screen name="impact" options={{ title: "Impact" }} />
-      <Tabs.Screen name="forest" options={{ href: null, title: "Forest" }} />
-      <Tabs.Screen name="wallet" options={{ title: "Wallet" }} />
-      <Tabs.Screen name="redeem" options={{ href: null, title: "Redeem" }} />
-      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
-      <Tabs.Screen name="orders" options={{ href: null, title: "Orders" }} />
-      <Tabs.Screen name="cart" options={{ href: null, title: "Cart" }} />
-      <Tabs.Screen name="settings" options={{ href: null, title: "Settings" }} />
-      <Tabs.Screen name="notifications" options={{ href: null, title: "Notifications" }} />
-      <Tabs.Screen name="return" options={{ href: null, title: "Return" }} />
-      <Tabs.Screen name="tree-video" options={{ href: null, title: "Tree Video" }} />
-      <Tabs.Screen name="portal/index" options={{ href: null, title: "Portal" }} />
-    </Tabs>
+      ) : null}
+    </View>
   );
 }
 
@@ -225,21 +368,36 @@ function TabBarButton({
 }
 
 const styles = StyleSheet.create({
+  layoutRoot: {
+    flex: 1,
+  },
   headerWrap: {
     paddingHorizontal: 16,
     paddingBottom: 6,
   },
   header: {
     borderRadius: 28,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    backgroundColor: "rgba(255,255,255,0.7)",
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.45)",
+    borderColor: "rgba(255,255,255,0.08)",
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    columnGap: 6,
     ...shadows.soft,
+  },
+  headerSlot: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    minWidth: 0,
+  },
+  headerSlotStart: {
+    justifyContent: "flex-start",
+  },
+  headerSlotEnd: {
+    justifyContent: "flex-end",
   },
   iconButton: {
     width: 44,
@@ -247,54 +405,19 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.76)",
+    backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: 1,
-    borderColor: "rgba(226,216,197,0.9)",
+    borderColor: "rgba(255,255,255,0.1)",
   },
   logoWrap: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  logoMark: {
-    width: 48,
-    height: 48,
-    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.olive,
-    position: "relative",
   },
-  logoBadge: {
-    position: "absolute",
-    right: -4,
-    top: -4,
-    borderRadius: 999,
-    backgroundColor: colors.gold,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  logoBadgeText: {
-    color: colors.ink,
-    fontSize: 7,
-    fontFamily: "SpaceGrotesk_700Bold",
-    textTransform: "uppercase",
-    letterSpacing: 1.2,
-  },
-  logoTitle: {
-    color: colors.olive,
-    fontSize: 20,
-    fontFamily: "Fraunces_600SemiBold",
-  },
-  logoSubtitle: {
-    color: colors.gold,
-    fontSize: 9,
-    fontFamily: "SpaceGrotesk_700Bold",
-    textTransform: "uppercase",
-    letterSpacing: 2.2,
+  logoImage: {
+    width: 118,
+    height: 40,
   },
   headerActions: {
-    flexDirection: "row",
     gap: 8,
   },
   cartBadge: {
@@ -316,8 +439,8 @@ const styles = StyleSheet.create({
   },
   dot: {
     position: "absolute",
-    right: 10,
-    top: 10,
+    right: 11,
+    top: 11,
     width: 8,
     height: 8,
     borderRadius: 4,
@@ -372,5 +495,30 @@ const styles = StyleSheet.create({
     minHeight: 24,
     justifyContent: "center",
     alignItems: "center",
+  },
+  transitionOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 20,
+  },
+  transitionBackdrop: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(244,239,228,0.38)",
+  },
+  transitionCard: {
+    width: 108,
+    height: 108,
+    borderRadius: 34,
+    backgroundColor: "rgba(255,255,255,0.82)",
+    borderWidth: 1,
+    borderColor: "rgba(226,216,197,0.9)",
+    alignItems: "center",
+    justifyContent: "center",
+    ...shadows.strong,
+  },
+  transitionLogo: {
+    width: 68,
+    height: 68,
   },
 });
