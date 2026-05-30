@@ -106,7 +106,7 @@ async function createOrderBundle(userId: string, item: NativeCheckoutItem) {
 }
 
 const RESEND_API_KEY = appEnv.resendApiKey || "re_Wg6zzvrS_4YD8oKpwEe3cHEqymAF5usCY";
-const SELLER_EMAIL = appEnv.sellerEmail || "adarshpathak2006@gmail.com";
+const SELLER_EMAIL = appEnv.sellerEmail || "indianpsyco2000@gmail.com";
 
 async function sendResendNotification(
   checkoutReference: string,
