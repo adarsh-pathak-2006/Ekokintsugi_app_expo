@@ -138,9 +138,9 @@ export function CartScreen() {
             <FormTextArea value={form.shippingAddress} onChangeText={(value) => setForm((current) => ({ ...current, shippingAddress: value }))} />
           </LabeledField>
           <View style={[styles.metricRow, isCompact && styles.stack]}>
-            <LabeledField label="City" style={{ flex: 1 }}><FormInput value={form.city} onChangeText={(value) => setForm((current) => ({ ...current, city: value }))} /></LabeledField>
-            <LabeledField label="State" style={{ flex: 1 }}><FormInput value={form.state} onChangeText={(value) => setForm((current) => ({ ...current, state: value }))} /></LabeledField>
-            <LabeledField label="Country" style={{ flex: 1 }}><FormInput value={form.country} onChangeText={(value) => setForm((current) => ({ ...current, country: value }))} /></LabeledField>
+            <LabeledField label="City" style={[{ flex: 1 }, isCompact && { width: "100%", flex: 0 }]}><FormInput value={form.city} onChangeText={(value) => setForm((current) => ({ ...current, city: value }))} /></LabeledField>
+            <LabeledField label="State" style={[{ flex: 1 }, isCompact && { width: "100%", flex: 0 }]}><FormInput value={form.state} onChangeText={(value) => setForm((current) => ({ ...current, state: value }))} /></LabeledField>
+            <LabeledField label="Country" style={[{ flex: 1 }, isCompact && { width: "100%", flex: 0 }]}><FormInput value={form.country} onChangeText={(value) => setForm((current) => ({ ...current, country: value }))} /></LabeledField>
           </View>
           <LabeledField label="Order notes">
             <FormTextArea value={form.notes} onChangeText={(value) => setForm((current) => ({ ...current, notes: value }))} />
@@ -175,7 +175,12 @@ function LabeledField({ label, children, style }: { label: string; children: Rea
 }
 
 function TwoFormRow({ left, right, compact = false }: { left: ReactNode; right: ReactNode; compact?: boolean }) {
-  return <View style={[styles.metricRow, compact && styles.stack]}>{left}{right}</View>;
+  return (
+    <View style={[styles.metricRow, compact && styles.stack]}>
+      <View style={[{ flex: 1 }, compact && { width: "100%", flex: 0 }]}>{left}</View>
+      <View style={[{ flex: 1 }, compact && { width: "100%", flex: 0 }]}>{right}</View>
+    </View>
+  );
 }
 
 function SmallMetric({ label, value }: { label: string; value: string }) {

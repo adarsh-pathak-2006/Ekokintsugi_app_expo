@@ -137,8 +137,9 @@ const styles = StyleSheet.create({
   catalogueTitle: {
     color: colors.cream,
     fontSize: 28,
-    lineHeight: 28,
+    lineHeight: 34,
     marginTop: 14,
+    includeFontPadding: false,
   },
   catalogueDescription: {
     color: "rgba(244,239,228,0.75)",
@@ -196,14 +197,16 @@ const styles = StyleSheet.create({
   },
   productTitle: {
     fontSize: 24,
-    lineHeight: 24,
+    lineHeight: 30,
     marginTop: 12,
     flexShrink: 1,
+    includeFontPadding: false,
   },
   productTitleDense: {
     fontSize: 20,
-    lineHeight: 22,
+    lineHeight: 26,
     marginTop: 10,
+    includeFontPadding: false,
   },
   productMeta: {
     color: "rgba(31,71,56,0.45)",

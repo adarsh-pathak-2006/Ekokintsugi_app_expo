@@ -228,8 +228,9 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 38,
-    lineHeight: 40,
+    lineHeight: 46,
     marginTop: 10,
+    includeFontPadding: false,
   },
   headerDetail: {
     marginTop: 10,
@@ -259,8 +260,9 @@ const styles = StyleSheet.create({
   heroTitle: {
     color: colors.cream,
     fontSize: 30,
-    lineHeight: 32,
+    lineHeight: 38,
     marginTop: 14,
+    includeFontPadding: false,
   },
   searchRow: {
     minHeight: 38,

@@ -4,6 +4,7 @@ import { ArrowUpRight, Camera, Play, Trees } from "lucide-react-native";
 import { BodyText, DarkCard, GlassCard, Heading, MonoText, PageHeader, Pill, Screen, SectionTitle, SurfaceImage } from "@shared/ui/primitives";
 import { colors } from "@core/theme/theme";
 import { useRefreshSignal } from "@shared/hooks/useRefreshSignal";
+import { useResponsiveLayout } from "@shared/hooks/useResponsiveLayout";
 
 const DEMO_TREE_GIF = "https://media.giphy.com/media/3oGRFkoGqqLVycWg9y/giphy.gif";
 const SUSTAINABILITY_QUOTES = [
@@ -14,6 +15,7 @@ const SUSTAINABILITY_QUOTES = [
 
 export function TreeVideoDemoScreen() {
   const refreshSignal = useRefreshSignal();
+  const { isCompact } = useResponsiveLayout();
   const [isPreparingVideo, setIsPreparingVideo] = useState(true);
   const [quoteIndex, setQuoteIndex] = useState(0);
   const introOpacity = useRef(new Animated.Value(0)).current;
@@ -227,7 +229,7 @@ export function TreeVideoDemoScreen() {
         title="Why this exists"
         description="A staged bridge between today's visual demo and tomorrow's real verification workflow."
       />
-      <View style={styles.metricRow}>
+      <View style={[styles.metricRow, isCompact && styles.stack]}>
         <InfoCard
           icon={<Trees size={18} color={colors.gold} />}
           label="Future use"
@@ -511,6 +513,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 10,
     alignItems: "stretch",
+  },
+  stack: {
+    flexDirection: "column",
+    gap: 14,
   },
   infoLabel: {
     color: "rgba(31,71,56,0.45)",

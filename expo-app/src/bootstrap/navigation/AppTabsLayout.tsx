@@ -204,9 +204,7 @@ export function AppTabsLayout() {
       <Tabs
         screenOptions={{
           header: () => <AppHeader />,
-          headerStyle: {
-            height: Platform.OS === "android" ? 132 : 112,
-          },
+          headerTransparent: true,
           tabBarStyle: { display: "none" },
           lazy: true,
           freezeOnBlur: true,
@@ -410,12 +408,13 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
   },
   logoWrap: {
+    flex: 1.8,
     alignItems: "center",
     justifyContent: "center",
   },
   logoImage: {
-    width: 118,
-    height: 40,
+    width: 108,
+    height: 36,
   },
   headerActions: {
     gap: 8,
@@ -431,6 +430,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 4,
+
+
   },
   cartBadgeText: {
     color: colors.ink,
@@ -439,8 +440,8 @@ const styles = StyleSheet.create({
   },
   dot: {
     position: "absolute",
-    right: 11,
-    top: 11,
+    right: 10,
+    top: 10,
     width: 8,
     height: 8,
     borderRadius: 4,

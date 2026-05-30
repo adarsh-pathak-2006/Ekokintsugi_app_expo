@@ -4,6 +4,7 @@ import { ArrowRight, MapPin, Sprout, Trees, Waves } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "@features/auth/context/AuthContext";
 import { useRefreshSignal } from "@shared/hooks/useRefreshSignal";
+import { useResponsiveLayout } from "@shared/hooks/useResponsiveLayout";
 import { fetchTrees } from "@services/trees.service";
 import type { Tree } from "@core/types";
 import { BodyText, DarkCard, GlassCard, Heading, MonoText, PageHeader, Pill, Screen, SectionTitle, SurfaceImage } from "@shared/ui/primitives";
@@ -27,6 +28,7 @@ export function ForestScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const refreshSignal = useRefreshSignal();
+  const { isCompact } = useResponsiveLayout();
   const [trees, setTrees] = useState<Tree[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -124,8 +126,8 @@ export function ForestScreen() {
         ) : null}
         {!isLoading && !loadError ? visibleTrees.map((tree) => (
           <GlassCard key={tree.id}>
-            <View style={styles.treeRow}>
-              <View style={styles.treeImage}>
+            <View style={[styles.treeRow, isCompact && styles.stack]}>
+              <View style={[styles.treeImage, isCompact && { width: "100%", height: 160, borderRadius: 24 }]}>
                 <SurfaceImage source={tree.photoUrl} />
               </View>
               <View style={styles.treeCopy}>
@@ -143,7 +145,7 @@ export function ForestScreen() {
         {!isLoading && !loadError ? (
           <Animated.View style={{ opacity: demoOpacity, transform: [{ translateY: demoTranslate }] }}>
             <GlassCard>
-              <View style={styles.demoCardRow}>
+              <View style={[styles.demoCardRow, isCompact && styles.stack]}>
                 <View style={styles.demoCopy}>
                   <Pill>Demo mode</Pill>
                   <Heading style={styles.demoTitle}>Sample verification QR for future field footage.</Heading>
@@ -155,7 +157,7 @@ export function ForestScreen() {
                     <ArrowRight size={16} color={colors.cream} />
                   </Pressable>
                 </View>
-                <View style={styles.qrPanel}>
+                <View style={[styles.qrPanel, isCompact && styles.qrPanelCentered]}>
                   <DemoQrCode />
                   <MonoText style={styles.qrCaption}>Scan preview</MonoText>
                 </View>
@@ -231,6 +233,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 14,
     alignItems: "flex-start",
+  },
+  stack: {
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: 16,
+  },
+  qrPanelCentered: {
+    alignSelf: "center",
+    marginTop: 12,
   },
   treeImage: {
     width: 112,

@@ -238,12 +238,12 @@ export function ProductDetailsScreen() {
         </View>
       </GlassCard>
 
-      <View style={styles.row}>
-        <Pressable disabled={!isReady} style={[styles.secondaryButton, !isReady && { opacity: 0.6 }]} onPress={handleAddToCart}>
-          <MonoText style={{ color: colors.olive, fontSize: 10 }}>{!isReady ? "Preparing cart..." : isInCart ? `Add another (${cartQuantity})` : "Add to cart"}</MonoText>
+      <View style={[styles.row, isCompact && styles.stack]}>
+        <Pressable disabled={!isReady} style={[styles.secondaryButton, !isReady && { opacity: 0.6 }, isCompact && { flex: 0, width: "100%" }]} onPress={handleAddToCart}>
+          <MonoText style={{ color: colors.olive, fontSize: 10 }}>{!isReady ? "Preparing..." : isInCart ? `Add another (${cartQuantity})` : "Add to cart"}</MonoText>
         </Pressable>
-        <Pressable disabled={!isReady} style={[styles.primaryButton, !isReady && { opacity: 0.6 }]} onPress={handleCheckoutShortcut}>
-          <MonoText style={{ color: colors.cream, fontSize: 10 }}>{!isReady ? "Preparing cart..." : isInCart ? "View cart" : "Go to checkout"}</MonoText>
+        <Pressable disabled={!isReady} style={[styles.primaryButton, !isReady && { opacity: 0.6 }, isCompact && { flex: 0, width: "100%" }]} onPress={handleCheckoutShortcut}>
+          <MonoText style={{ color: colors.cream, fontSize: 10 }}>{!isReady ? "Preparing..." : isInCart ? "View cart" : "Checkout"}</MonoText>
         </Pressable>
       </View>
 
@@ -307,7 +307,8 @@ const styles = StyleSheet.create({
   },
   productTitle: {
     fontSize: 30,
-    lineHeight: 32,
+    lineHeight: 38,
+    includeFontPadding: false,
   },
   productSubtitle: {
     marginTop: 10,

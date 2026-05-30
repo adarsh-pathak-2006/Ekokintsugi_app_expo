@@ -196,3 +196,22 @@ npm run typecheck
 ```
 
 TypeScript typecheck passed after the latest changes.
+
+## Documentation and Build Guidance Additions
+
+- Updated the root `README.md` with clearer APK build instructions for this repo.
+- Added explicit guidance that EAS builds should be run from `expo-app/`.
+- Documented the Expo Go flow more clearly for local testing.
+- Added EAS environment variable setup instructions for installed cloud builds.
+- Documented that local `expo-app/.env` values are not automatically available in remote EAS builds.
+- Added the exact `eas env:create`, `eas env:list`, and `eas build` workflow to the docs.
+- Updated `expo-app/README.md` with app-level EAS build instructions for the `preview` APK profile.
+- Added `expo-app/eas.json` so the Expo app has local EAS profile configuration for:
+  - `preview` APK builds
+  - `production` Android release builds
+
+Affected files:
+
+- `README.md`
+- `expo-app/README.md`
+- `expo-app/eas.json`

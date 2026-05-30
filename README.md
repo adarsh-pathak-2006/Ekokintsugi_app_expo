@@ -71,6 +71,60 @@ From inside `expo-app/` you can also run the local Expo scripts directly.
 3. Scan the QR code shown in the terminal.
 4. If the normal network mode fails, use tunnel mode.
 
+## Build an APK
+
+Use the `expo-app` folder for EAS builds. The Expo app config and EAS build config live there.
+
+1. Move into the app folder:
+
+```powershell
+cd "C:\Users\adarsh\Pictures\eko__website_hostinger\eko_app\Ekokintsugi_app\expo-app"
+```
+
+2. Install dependencies:
+
+```powershell
+npm install
+```
+
+3. Log in to Expo:
+
+```powershell
+npx eas-cli login
+```
+
+4. Make sure `expo-app/.env` exists for local development.
+
+5. Create the same values on EAS for cloud builds. EAS does not automatically read your local `.env` file during remote builds.
+
+Example commands:
+
+```powershell
+npx eas-cli env:create --name EXPO_PUBLIC_SUPABASE_URL --value "https://your-project.supabase.co" --environment preview --visibility plaintext
+npx eas-cli env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "your-anon-key" --environment preview --visibility sensitive
+npx eas-cli env:create --name EXPO_PUBLIC_GEMINI_API_KEY --value "your-gemini-key" --environment preview --visibility sensitive
+```
+
+6. Confirm the variables:
+
+```powershell
+npx eas-cli env:list --environment preview
+```
+
+7. Build the installable Android APK:
+
+```powershell
+npx eas-cli build --platform android --profile preview
+```
+
+8. When the build finishes, open the Expo build URL and download the generated `.apk`.
+
+Notes:
+
+- `preview` creates an installable Android APK because `expo-app/eas.json` sets `android.buildType` to `apk`.
+- `production` is intended for store-style builds and is usually used for `.aab` output.
+- If you change env values later, you must rebuild the APK for the installed app to pick them up.
+
 ## App Structure
 
 ```text
@@ -89,6 +143,7 @@ expo-app/assets/               bundled app and product assets
 - Remote product image URLs from Supabase remain supported.
 - The app no longer depends on the old local Express checkout server.
 - Environment files are gitignored; only `.env.example` files are committed.
+- Installed EAS builds use EAS environment variables, not your local `.env` file.
 
 ## Ready for GitHub Push
 

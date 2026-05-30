@@ -1,9 +1,11 @@
 import { ComponentProps, useState } from "react";
-import { Alert, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Alert, Image, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { ArrowRight, Leaf, Lock, Mail, ShieldCheck, Sparkles, User } from "lucide-react-native";
 import { useAuth } from "@features/auth/context/AuthContext";
 import { BodyText, DarkCard, Heading, MonoText, Screen } from "@shared/ui/primitives";
 import { colors } from "@core/theme/theme";
+
+const APP_LOGO = require("../../../../assets/brand/logo_eko.png");
 
 export function LoginScreen() {
   const { signInEmail, signUpEmail } = useAuth();
@@ -37,8 +39,8 @@ export function LoginScreen() {
     <Screen contentContainerStyle={{ minHeight: "100%" as any, justifyContent: "center" }}>
       <DarkCard>
         <View style={styles.hero}>
-          <View style={styles.logo}>
-            <Leaf size={36} color={colors.gold} />
+          <View style={styles.logoWrap}>
+            <Image source={APP_LOGO} style={styles.logoImage} resizeMode="contain" />
           </View>
           <MonoText style={styles.goldLabel}>Luxury Circular App</MonoText>
           <Heading style={styles.title}>EkoKintsugi</Heading>
@@ -116,14 +118,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 28,
   },
-  logo: {
-    width: 80,
-    height: 80,
-    borderRadius: 32,
+  logoWrap: {
+    width: 140,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.olive,
     marginBottom: 18,
+  },
+  logoImage: {
+    width: "100%",
+    height: "100%",
   },
   goldLabel: {
     color: colors.gold,

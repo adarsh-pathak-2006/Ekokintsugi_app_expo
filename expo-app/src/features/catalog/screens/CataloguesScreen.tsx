@@ -185,8 +185,9 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 40,
-    lineHeight: 42,
+    lineHeight: 48,
     marginTop: 10,
+    includeFontPadding: false,
   },
   headerDetail: {
     marginTop: 10,

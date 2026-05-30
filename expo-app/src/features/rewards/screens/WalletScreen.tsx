@@ -208,9 +208,10 @@ const styles = StyleSheet.create({
   walletBalanceValue: {
     color: colors.gold,
     fontSize: 42,
-    lineHeight: 42,
+    lineHeight: 50,
     marginTop: 12,
     maxWidth: "100%",
+    includeFontPadding: false,
   },
   walletIconWrap: {
     width: 56,

@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "3a451257-1bbb-4899-b047-7a7525c17ecc"
+      }
+    },
+    "android": {
+      "package": "com.adarsh0001.ekokintsugimobile"
+    }
+  }
+}

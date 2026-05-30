@@ -4,6 +4,7 @@ import {
   Animated,
   Image,
   ImageStyle,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -18,7 +19,7 @@ import {
 } from "react-native";
 import { useLocalSearchParams, usePathname, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, gradients, radii, shadows, spacing } from "@core/theme/theme";
 import type { AppImageSource } from "@core/types";
 import { useOptionalRefreshContext } from "@shared/context/RefreshContext";
@@ -307,13 +308,13 @@ export const styles = StyleSheet.create({
     maxWidth: 1080,
     alignSelf: "center",
     paddingHorizontal: spacing.screen,
-    paddingTop: 8,
+    paddingTop: 92,
     paddingBottom: 8,
     gap: spacing.section,
   },
   pageTitle: {
     fontSize: 40,
-    lineHeight: 40,
+    lineHeight: 48,
     marginTop: 10,
   },
   headerDetail: {
@@ -358,7 +359,7 @@ export const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 28,
-    lineHeight: 30,
+    lineHeight: 36,
   },
   sectionDescription: {
     marginTop: 8,
@@ -394,7 +395,7 @@ export const styles = StyleSheet.create({
   },
   metricValue: {
     fontSize: 30,
-    lineHeight: 30,
+    lineHeight: 36,
     marginBottom: 6,
   },
   primaryButton: {
@@ -439,22 +440,25 @@ export const styles = StyleSheet.create({
   heading: {
     fontFamily: "Fraunces_600SemiBold",
     color: colors.olive,
+    includeFontPadding: false,
   },
   body: {
     fontFamily: "Manrope_500Medium",
     color: "rgba(31,71,56,0.7)",
     fontSize: 14,
     lineHeight: 22,
+    includeFontPadding: false,
   },
   mono: {
     fontFamily: "SpaceGrotesk_700Bold",
     letterSpacing: 2,
     textTransform: "uppercase",
+    includeFontPadding: false,
   },
   image: {
     width: "100%",
     height: "100%",
-    backgroundColor: "transparent",
+    backgroundColor: "rgba(31,71,56,0.05)",
   },
   input: {
     minHeight: 54,

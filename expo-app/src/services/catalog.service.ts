@@ -60,9 +60,26 @@ export function normalizeProduct(row: any): Product {
   };
 }
 
-export async function fetchCatalog(): Promise<Product[]> {
+let cachedCatalog: Product[] | null = null;
+let lastFetchTime = 0;
+const CACHE_TTL = 300000; // 5 minutes TTL in milliseconds
+
+export async function fetchCatalog(forceRefresh = false): Promise<Product[]> {
+  const now = Date.now();
+  if (cachedCatalog && !forceRefresh && (now - lastFetchTime < CACHE_TTL)) {
+    return cachedCatalog;
+  }
+
   if (!hasSupabaseEnv || !supabase) return [];
-  const { data, error } = await supabase.from("products").select("*").order("created_at", { ascending: false });
-  if (error || !data || data.length === 0) return [];
-  return data.filter((row: any) => row?.id && row?.name).map(normalizeProduct);
+  try {
+    const { data, error } = await supabase.from("products").select("*").order("created_at", { ascending: false });
+    if (error || !data || data.length === 0) {
+      return cachedCatalog || [];
+    }
+    cachedCatalog = data.filter((row: any) => row?.id && row?.name).map(normalizeProduct);
+    lastFetchTime = now;
+    return cachedCatalog;
+  } catch {
+    return cachedCatalog || [];
+  }
 }

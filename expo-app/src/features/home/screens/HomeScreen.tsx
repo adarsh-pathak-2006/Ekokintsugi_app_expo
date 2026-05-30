@@ -136,7 +136,7 @@ export function HomeScreen() {
             <Sparkles size={18} color={colors.gold} />
           </View>
           <View>
-            <Heading style={{ color: colors.cream, fontSize: 34, lineHeight: 34 }}>
+            <Heading style={{ color: colors.cream, fontSize: 34, lineHeight: 42 }}>
               Website-grade storytelling,
               {"\n"}
               <Text style={{ color: colors.gold }}>rebuilt for the app.</Text>
@@ -252,7 +252,7 @@ export function HomeScreen() {
       </GlassCard>
 
       <View style={[styles.row, isCompact && styles.stack]}>
-        <Pressable style={{ flex: 1 }} onPress={() => router.push("/orders")}>
+        <Pressable style={[{ flex: 1 }, isCompact && { width: "100%", flex: 0 }]} onPress={() => router.push("/orders")}>
           <GlassCard>
             <Wallet size={18} color={colors.gold} />
             <Heading style={{ fontSize: 24, lineHeight: 24, marginTop: 14 }}>Order radar</Heading>
@@ -267,7 +267,7 @@ export function HomeScreen() {
             </View>
           </GlassCard>
         </Pressable>
-        <Pressable style={{ flex: 1 }} onPress={() => router.push("/forest")}>
+        <Pressable style={[{ flex: 1 }, isCompact && { width: "100%", flex: 0 }]} onPress={() => router.push("/forest")}>
           <GlassCard>
             <Trees size={18} color={colors.gold} />
             <Heading style={{ fontSize: 24, lineHeight: 24, marginTop: 14 }}>Forest mode</Heading>
@@ -355,7 +355,7 @@ function FeatureShowcaseCard({
   return (
     <GlassCard>
       <View style={[styles.featureCardRow, compact && styles.featureCardStack]}>
-        <View style={styles.featureImageWrap}>
+        <View style={[styles.featureImageWrap, compact && { width: "100%", height: 160 }]}>
           <SurfaceImage source={image} />
           <View style={styles.featureImageOverlay} />
           <View style={styles.featureImageBadge}>
@@ -386,8 +386,9 @@ function ActionCard({
   onPress: () => void;
   primary?: boolean;
 }) {
+  const { isCompact } = useResponsiveLayout();
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [{ flex: 1 }, pressed && styles.cardPressed]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [{ flex: 1 }, isCompact && { flex: 0, width: "100%" }, pressed && styles.cardPressed]}>
       <View style={[styles.actionButton, !primary && styles.secondaryActionButton]}>
         <Icon size={16} color={primary ? colors.cream : colors.gold} />
         <MonoText style={[styles.actionButtonText, !primary && { color: colors.cream }]}>{title}</MonoText>
@@ -560,6 +561,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     flex: 1,
     marginRight: 8,
+    includeFontPadding: false,
   },
   emptyCard: {
     borderRadius: 20,
